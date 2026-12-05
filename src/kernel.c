@@ -12,18 +12,23 @@ typedef struct {
     uint16_t width;
     uint16_t height;
     uint8_t  bpp;
+    uint32_t framebuffer_high;   // UEFI framebuffers can be above 4 GiB; the BIOS loader writes 0
 } __attribute__((packed)) vbe_mode_info_t;
 
 #define VBE_INFO ((vbe_mode_info_t *)0x9200)
 
 void VBE_init(void)
 {
-    FB = (volatile uint8_t *)VBE_INFO->framebuffer;
+    FB = (volatile uint8_t *)(uintptr_t)(VBE_INFO->framebuffer | ((uint64_t)VBE_INFO->framebuffer_high << 32));
     SCREEN_PITCH  = VBE_INFO->pitch;
     SCREEN_WIDTH  = VBE_INFO->width;
     SCREEN_HEIGHT = VBE_INFO->height;
     SCREEN_BPP    = VBE_INFO->bpp;
+    SCREEN_BYTES_PER_PIXEL = (SCREEN_BPP + 7) / 8;   // real graphics cards usually give 32 bpp
 }
+
+#define num_of_sectors_addr ((uint64_t*)0x9400)
+static uint64_t num_of_sectors;
 
 static inline unsigned char inb(unsigned short port)
 {
@@ -437,6 +442,9 @@ void kernel_main()
 
     pit_init();
     clock_init();
+
+    //number of sectors read
+    num_of_sectors = *num_of_sectors_addr;
 
     while (1)
     {

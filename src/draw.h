@@ -18,6 +18,7 @@ uint16_t SCREEN_PITCH;
 uint16_t SCREEN_WIDTH;
 uint16_t SCREEN_HEIGHT;
 uint8_t  SCREEN_BPP;
+uint8_t  SCREEN_BYTES_PER_PIXEL = 3;   // 3 for 24 bpp modes, 4 for 32 bpp modes
 
 static bool tictactoe_running = false;
 
@@ -39,7 +40,7 @@ uint32_t read_pixel(int x, int y)
     if (x < 0 || y < 0 || x >= SCREEN_WIDTH || y >= SCREEN_HEIGHT)
         return 0;
 
-    int offset = y * SCREEN_PITCH + x * 3;
+    int offset = y * SCREEN_PITCH + x * SCREEN_BYTES_PER_PIXEL;
 
     uint32_t color = 0;
     color |= (uint32_t)FB[offset + 0] << 0;   // Blue
@@ -54,7 +55,7 @@ void draw_pixel(int x, int y, uint32_t color)
     if (x < 0 || y < 0 || x >= SCREEN_WIDTH || y >= SCREEN_HEIGHT)
         return;
 
-    int offset = y * SCREEN_PITCH + x * 3;
+    int offset = y * SCREEN_PITCH + x * SCREEN_BYTES_PER_PIXEL;
 
     FB[offset + 0] = (color >> 0)  & 0xFF; // Blue
     FB[offset + 1] = (color >> 8)  & 0xFF; // Green
